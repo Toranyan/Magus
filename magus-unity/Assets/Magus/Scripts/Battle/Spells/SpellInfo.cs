@@ -31,6 +31,11 @@ namespace magus.battle
         public string[] AssetIds { get; }
         public float[] Params { get; }
         public string[] StatusEffectIds { get; }
+        public bool AppliesStatus { get; }
+        public float Knockback { get; }
+        public bool WardReflects { get; }
+        public float WardCounterDamage { get; }
+        public bool WardCounterStatus { get; }
 
         public SpellInfo(SpellMasterData data)
         {
@@ -64,6 +69,11 @@ namespace magus.battle
             AssetIds = data.AssetIds;
             Params   = data.Params;
             StatusEffectIds = data.StatusEffectIds;
+            AppliesStatus     = data.AppliesStatus;
+            Knockback         = data.BaseKnockback;
+            WardReflects      = data.WardReflects;
+            WardCounterDamage = data.WardCounterDamage;
+            WardCounterStatus = data.WardCounterStatus;
         }
     }
 }

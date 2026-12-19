@@ -60,6 +60,12 @@ namespace magus.chara
 
             var dir = targetPosition - _spawnPosition.position;
             if (_lockY) dir.y = 0f;
+            if (proj.DamageDealer != null)
+            {
+                // Pooled projectiles are shared with the player's spells: clear their payloads.
+                proj.DamageDealer.SpellPayload = null;
+                proj.DamageDealer.IntentPayload = null;
+            }
             proj.Setup(dir.normalized * _initialSpeed);
         }
     }

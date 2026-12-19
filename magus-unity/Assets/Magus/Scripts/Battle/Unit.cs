@@ -55,6 +55,20 @@ namespace magus.battle
         public event Action<float> ManaChanged;
         public event Action CastInterrupted;
         public event Action<int> LeveledUp;
+        public event Action<float> HpChanged;
+
+        private IHitInterceptor _hitInterceptor;
+
+        private void Awake()
+        {
+            _hitInterceptor = GetComponent<IHitInterceptor>();
+        }
+
+        /// <summary>Lets a combat component added at runtime (CombatUnit) judge incoming hits.</summary>
+        public void SetHitInterceptor(IHitInterceptor interceptor)
+        {
+            _hitInterceptor = interceptor;
+        }
 
         public void Setup()
         {
@@ -86,8 +100,39 @@ namespace magus.battle
 
         public void ReceiveDamage(DamageInfo info)
         {
+            TryReceiveDamage(info, out _);
+        }
+
+        /// <summary>
+        /// The entry point for every hit. Invulnerability (a dodge) ignores it; then the unit's
+        /// IHitInterceptor (CombatUnit: wards, guards, counters, Ruptures) may change or negate
+        /// it. Returns false if nothing was applied; applied is the hit as it landed.
+        /// </summary>
+        public bool TryReceiveDamage(DamageInfo info, out DamageInfo applied)
+        {
+            applied = info;
+            if (!IsAlive) return false;
+            if (Modifiers.HasFlag(ModifierType.Invulnerable)) return false;
+            if (_hitInterceptor != null && !_hitInterceptor.Intercept(this, ref info)) return false;
+            applied = info;
+            ApplyDamage(info);
+            return true;
+        }
+
+        /// <summary>Applies damage with no ward, guard or counter judgement: Burning ticks,
+        /// Rupture bursts, ward punishes. Still respects invulnerability.</summary>
+        public void ReceiveDirectDamage(DamageInfo info)
+        {
             if (!IsAlive) return;
+            if (Modifiers.HasFlag(ModifierType.Invulnerable)) return;
+            ApplyDamage(info);
+            DamageReceiver.ReportGlobal(info);
+        }
+
+        private void ApplyDamage(DamageInfo info)
+        {
             CurrentHp = Mathf.Max(0f, CurrentHp - info.Amount);
+            HpChanged?.Invoke(CurrentHp);
             LastDamageSource = info.Source;
             DamageReceived?.Invoke(info);
             if (!IsAlive)
@@ -100,6 +145,7 @@ namespace magus.battle
         {
             if (!IsAlive) return;
             CurrentHp = Mathf.Min(_maxHp, CurrentHp + amount);
+            HpChanged?.Invoke(CurrentHp);
         }
 
         public bool TrySpendMana(float amount)
@@ -119,6 +165,13 @@ namespace magus.battle
         public void Kill()
         {
             CurrentHp = 0;
+        }
+
+        /// <summary>Sets max HP and threat from data (EnemyMasterData). Call before Setup().</summary>
+        public void ApplyStats(float maxHp, float threatRating)
+        {
+            _maxHp = maxHp;
+            _threatRating = threatRating;
         }
 
         /// <summary>Assigns the table used to resolve XP thresholds for leveling up.</summary>

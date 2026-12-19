@@ -17,6 +17,9 @@ namespace magus.battle
         Rooted,
         Disarmed,
         Invulnerable,
+        // Appended Dec 2026 (values are serialized as ints: only ever append).
+        WindupTime,    // an intent's windup (Wet makes it 25% longer)
+        Duration,      // ward windows, statuses (runes, Empowered)
         // TODO: extend as new alterable stats / flags are identified
     }
 
@@ -40,6 +43,10 @@ namespace magus.battle
         Projectile,
         AoE,
         Melee,
+        // Spell kinds, appended Dec 2026 for runes (SPEC.md, Runes).
+        Offense,
+        Defense,
+        Support,
         // TODO: work in progress, extend as needed
     }
 }

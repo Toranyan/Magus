@@ -45,6 +45,13 @@ namespace magus.battle
 
         public void SetOwner(IBattleEntity owner) => _owner = owner;
 
+        /// <summary>The spell cast this dealer belongs to, if any; copied onto every hit.
+        /// Set before BeginAttack, cleared by whoever reuses the dealer.</summary>
+        public SpellHitPayload SpellPayload { get; set; }
+
+        /// <summary>The enemy intent this dealer belongs to, if any.</summary>
+        public IntentHitPayload IntentPayload { get; set; }
+
         /// <summary>
         /// Opens the attack window. Clears the hit-deduplication set.
         /// Call this when a swing, projectile, or hazard becomes active.
@@ -97,6 +104,8 @@ namespace magus.battle
                 Element           = _element,
                 HitPosition       = hitPosition,
                 HitNormal         = hitNormal,
+                Spell             = SpellPayload,
+                Intent            = IntentPayload,
             });
 
             return true;

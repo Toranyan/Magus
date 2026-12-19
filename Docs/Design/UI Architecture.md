@@ -1,5 +1,7 @@
 # UI Architecture
 
+How the UI is built; what each screen shows is in [`SPEC.md`](../SPEC.md), Screens (Dec 19, 2026), which wins where the two differ.
+
 This document defines the target UI architecture and replaces the current ad-hoc set of stubs under `Assets/Magus/UI` and `Scripts/UI`. It consolidates two half-started foundations (a ToraLib MVP-style view framework and an abandoned UI Toolkit experiment) into one system, and specifies every HUD/menu component needed for the vertical slice.
 
 ---
@@ -23,7 +25,7 @@ The UI layer is the least developed part of the codebase. Almost everything unde
 
 Grepping the codebase confirms `UIManager`, `UIController`, `CastMenuPresenter`, and `UIStateManager` have **zero external callers** — they are dead scaffolding, not integrated systems.
 
-`SystemsChecklist.md` already flags the gameplay-facing consequence of this: health bar, mana bar, prepared-spell display, status display, counter prompt, and battle result screen are all unchecked. This document is the actionable spec for closing those items.
+*(Dec 19, 2026: the table above predates `UIBattleView`, `SpellCastIndicator`, `UIHealthIndicator` and `UIStatusEffectList`, which now exist. What's built is tracked in `FeatureStatus.md`, which replaced `SystemsChecklist.md`.)* This document is the plan for the HUD the spec needs: health bar, prepared-spell slots, statuses, intent icons, and the run's screens.
 
 ---
 
@@ -310,15 +312,13 @@ Without this, the view has to poll every frame instead of reacting to the event 
 
 ### PlayerManaBarView
 
-**Namespace:** `magus.ui` · **File:** `Scripts/UI/HUD/PlayerManaBarView.cs` *(new)*
-
-Binds to `Unit.ManaChanged` — event already exists, no data-layer changes needed.
+**Cut** (Dec 19, 2026): the design has no mana (`SPEC.md`, Architecture). Don't build it.
 
 ### PreparedSpellSlotsView
 
 **Namespace:** `magus.ui` · **File:** `Scripts/UI/HUD/PreparedSpellSlotsView.cs` *(new)*
 
-Shows the 3 equipped spells (icon, cooldown sweep, mana cost). **Blocked on a data gap:** `PlayerController._preparedSpells` is a private array with no accessor and no change event — `SetSpell()` mutates it silently. Add:
+Shows the 3 prepared spells on Q/E/R (icon, cooldown sweep, the kind's shape as the frame in the element's color), the Mote and Dodge beside them, and Resonance pips above (`SPEC.md`, HUD). `UIBattleView` and `SpellCastIndicator` already do the icon and sweep; this view grows out of them. **Blocked on a data gap:** `PlayerController._preparedSpells` is a private array with no accessor and no change event — `SetSpell()` mutates it silently. Add:
 
 ```csharp
 // PlayerController.cs
@@ -339,13 +339,15 @@ Same billboard-to-camera pattern as `DamageIndicator3d`, attached above each ene
 
 ### StatusEffectView
 
-**Blocked on the Status Effect system itself**, which `SystemsChecklist.md` lists as entirely missing (no base class, no handler component). Do not build this view until `StatusEffectBase`/`StatusHandler` exist — building the UI first means guessing the data shape.
+`StatusEffectController` and `UIStatusEffectList` now exist (player buffs). The slice needs the same icons over enemies, world-space, for Burning, Wet, Rooted and Swept (`SPEC.md`, Statuses).
 
-### CounterPromptView
+### IntentIndicatorView (world-space) — was CounterPromptView
 
-**Blocked on the Counter mechanic**, also listed as entirely missing in `SystemsChecklist.md` (no counterable-window flag on incoming attacks, no resolution logic). Same reasoning — the UI needs a concrete signal (e.g. `Unit.CounterWindowOpened(ElementType incomingElement)`) to bind to, which doesn't exist yet.
+The design has no counter prompt: every enemy shows its **intent** instead (`SPEC.md`, Spell kinds and enemy intents). Above each enemy, the intent's shape (sword, shield, spiral) in the enemy's element color, with a ring that fills over the windup; Poise pips under the HP bar for elites and the boss. Binds to the intent component's windup-started / active / ended events (M1). Same billboard pattern as `EnemyHealthBarView`. It must read at 20 m and draw over spell effects.
 
 ### BattleResultView
+
+Becomes the **run summary** (`SPEC.md`, Run summary), shown on death or victory by the run flow (M5), not by a battle FSM. The note below is from before that decision.
 
 **Blocked on `BattleFSM`**, which only has the `Init` state stubbed (`Battle` and `Result` states are unimplemented, per `SystemsChecklist.md`). `UIBattleStartState.OnExit`/`OnUpdate` currently `throw NotImplementedException` — implement this alongside the `BattleFSM.Result` state, not before it, since the transition trigger doesn't exist yet.
 
@@ -415,8 +417,8 @@ Follow dependency order, not visual priority — several HUD pieces are blocked 
 3. ~~`CastMenuPresenter` fix~~ **Done** (constructor takes the view prefab, calls `UIManager.GetOrCreateView`); still needs a caller — nothing constructs a `CastMenuPresenter` or drives it from player input yet
 4. ~~`UIStateManager` navigation stack~~ **Done** (Title ↔ Options), consolidated behind `UIManager.PushView`/`PopView`/`PushState`; root state seeded by `MainBootstrapper`. Needs a `UIStateManager` + `MainBootstrapper` added to the Title scene, with the `UIStateManager` assigned to `UIManager._stateManager` in the Editor (the only manual wiring point left for this feature)
 5. `Unit.HpChanged` + `PlayerHealthBarView`
-6. `PlayerManaBarView` (data already exists)
+6. ~~`PlayerManaBarView`~~ cut: no mana
 7. `PlayerController.SpellSlotChanged` + `PreparedSpellSlotsView`
-8. `StatusEffectView` — only after the Status Effect system lands
-9. `CounterPromptView` — only after the Counter mechanic lands
-10. `BattleResultView` — only after `BattleFSM.Result` state lands
+8. `StatusEffectView` over enemies — after the four statuses (M1, M2)
+9. `IntentIndicatorView` — after intents (M1); mockup first (M4)
+10. Run summary — with the run flow (M5)

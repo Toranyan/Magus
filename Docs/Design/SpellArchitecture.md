@@ -1,5 +1,7 @@
 # Spell Architecture
 
+How it's built; the design is in [`SPEC.md`](../SPEC.md). **Dec 19, 2026:** `StrategicCategory` is the spell's **kind** (Offense, Defense, Support), which decides what it counters (`SPEC.md`, Spell kinds and enemy intents). The slice adds ward and wall executors, a status id and counter fields on `SpellMasterData`, and kind, element and "from a prepared spell" on each hit's `DamageInfo`, so counters and Ruptures can be judged. `BaseManaCost` is unused: there is no mana.
+
 This document defines the spell system architecture. The existing `Ability` system (AbilityMasterData, AbilityInfo, AbilityExecutorFactory, IAbilityExecutor) is superseded by this design. The spell system consolidates both into a single pipeline.
 
 ---

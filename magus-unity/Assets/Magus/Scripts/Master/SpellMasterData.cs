@@ -31,5 +31,12 @@ namespace magus.master
         public float[] Params;      // spell-specific extra parameters
 
         public string[] StatusEffectIds;   // StatusEffectMasterData ids applied by Buff/Debuff executor types
+
+        // Combat fields (SPEC.md, Spells). Category is the spell's kind.
+        public bool AppliesStatus;         // applies its element's status on a hit
+        public float BaseKnockback;        // metres the target is pushed
+        public bool WardReflects;          // Ward: a countered projectile is sent back at its owner
+        public float WardCounterDamage;    // Ward: damage to a countered attacker
+        public bool WardCounterStatus;     // Ward: a countered attacker gets this spell's status
     }
 }

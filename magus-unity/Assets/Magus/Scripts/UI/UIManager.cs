@@ -41,11 +41,33 @@ namespace magus.ui
         /// </summary>
         private const string ViewAddressPrefix = "UI/Views/";
 
+		/// <summary>
+		/// Every screen is laid out at 1920x1080 and scales with the window (match 0.5), so text
+		/// and panels keep their sizes relative to the screen and each other (Docs/Mockups/hud.html).
+		/// At 1080p this is the same as the old constant pixel size, so older views look unchanged there.
+		/// Set here rather than in each scene so every scene's canvas agrees.
+		/// </summary>
+		private void ConfigureScaling()
+		{
+			if (_mainCanvas == null)
+				return;
+
+			var scaler = _mainCanvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+			if (scaler == null)
+				scaler = _mainCanvas.gameObject.AddComponent<UnityEngine.UI.CanvasScaler>();
+			scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+			scaler.referenceResolution = UiTheme.ReferenceResolution;
+			scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+			scaler.matchWidthOrHeight = 0.5f;
+		}
+
 		private readonly Dictionary<Type, UIViewBase> _views = new();
         private readonly Dictionary<Type, UniTask<UIViewBase>> _pendingLoads = new();
 
         private void Awake()
         {
+            ConfigureScaling();
+
             if (_startupViews == null)
                 return;
 

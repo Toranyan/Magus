@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Magus — combat HUD mockup</title>
+<style>
+  @font-face { font-family: Komika; src: url("../../magus-unity/Assets/Magus/Fonts/KOMIKAX_.ttf"); }
+  @font-face { font-family: Liberation; src: url("../../magus-unity/Assets/TextMesh Pro/Fonts/LiberationSans.ttf"); }
+  body { margin:0; background:#0c0f1c; color:#FFF3DA; font-family: Liberation, Arial, sans-serif; }
+  .wrap { width:1920px; height:1080px; position:relative; overflow:hidden; transform-origin:0 0; }
+  .scene { position:absolute; inset:0; width:1920px; height:1080px; }
+  .d { font-family: Komika, "Arial Black", sans-serif; }
+  .out { text-shadow: -3px -3px 0 #151A2E, 3px -3px 0 #151A2E, -3px 3px 0 #151A2E, 3px 3px 0 #151A2E, 0 4px 0 #151A2E; }
+  .out2 { text-shadow: -2px -2px 0 #151A2E, 2px -2px 0 #151A2E, -2px 2px 0 #151A2E, 2px 2px 0 #151A2E; }
+  .panel { position:absolute; background:rgba(21,26,46,.86); border:2.5px solid rgba(255,243,218,.55); border-radius:14px; }
+  .slot { position:relative; }
+  .slot .key { position:absolute; left:-8px; top:-8px; width:34px; height:34px; border-radius:8px; background:#FFF3DA; border:3px solid #151A2E; box-sizing:border-box;
+               color:#151A2E; font:20px Komika; display:flex; align-items:center; justify-content:center; }
+  .slot .cd { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:Komika; color:#fff; }
+  .slot .cd { text-shadow: -2px -2px 0 #151A2E, 2px -2px 0 #151A2E, -2px 2px 0 #151A2E, 2px 2px 0 #151A2E; }
+  .slot .sname { position:absolute; top:calc(100% + 8px); left:-30px; right:-30px; text-align:center; font-size:16px; font-weight:bold; }
+  .slot .sname { text-shadow: -2px -2px 0 #151A2E, 2px -2px 0 #151A2E, -2px 2px 0 #151A2E, 2px 2px 0 #151A2E; }
+  .marker { position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .marker .iname { font:bold 16px Liberation; margin-top:-6px; }
+  .marker .iname { text-shadow: -2px -2px 0 #151A2E, 2px -2px 0 #151A2E, -2px 2px 0 #151A2E, 2px 2px 0 #151A2E; }
+  .marker .mrow { display:flex; gap:3px; align-items:center; min-height:4px; }
+  .marker .mbar { width:90px; height:12px; border-radius:6px; background:#151A2E; border:2px solid #FFF3DA; box-sizing:border-box; overflow:hidden; }
+  .marker .mbar div { height:100%; background:#F0485E; }
+  .notes { width:1920px; padding:32px 48px; box-sizing:border-box; font-size:17px; line-height:1.5; color:#d8d2c2; }
+  .notes h2 { font-family:Komika; color:#FFC94A; font-weight:normal; }
+  .notes table { border-collapse:collapse; } .notes td, .notes th { border:1px solid #3a4060; padding:6px 12px; text-align:left; }
+</style></head><body>
+<div class="wrap" id="hud">
+  
+    <svg class="scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="sky" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#BFE3F2"/><stop offset="1" stop-color="#8FC7E0"/></radialGradient>
+        <radialGradient id="grass" cx=".5" cy=".55" r=".65"><stop offset="0" stop-color="#9AD46A"/><stop offset=".7" stop-color="#77B955"/><stop offset="1" stop-color="#4F8F45"/></radialGradient>
+        <radialGradient id="stone" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E6D6B4"/><stop offset="1" stop-color="#C9B48E"/></radialGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#sky)"/>
+      <path d="M0 260 C300 200 520 240 760 210 C1040 170 1300 230 1520 200 C1700 180 1820 210 1920 200 V1080 H0 Z" fill="#5E9C58"/>
+      <ellipse cx="960" cy="640" rx="980" ry="470" fill="url(#grass)" stroke="#2E4A35" stroke-width="6"/>
+      <ellipse cx="960" cy="640" rx="430" ry="230" fill="url(#stone)" stroke="#8A7556" stroke-width="5"/>
+      <g stroke="#8A7556" stroke-width="3" fill="none" opacity=".6">
+        <ellipse cx="960" cy="640" rx="300" ry="160"/><ellipse cx="960" cy="640" rx="160" ry="86"/>
+        <path d="M960 410 V870 M530 640 H1390 M660 475 L1260 805 M660 805 L1260 475"/></g>
+      <g transform="translate(170 360) scale(1.3)"><path d="M-60 0 C-70 -50 -30 -90 0 -96 C40 -90 70 -50 60 0 Z" fill="#8C93A8" stroke="#2A2F45" stroke-width="6"/><path d="M-30 -70 C-10 -84 20 -84 34 -64" stroke="#C2C8DA" stroke-width="10" fill="none" stroke-linecap="round"/></g><g transform="translate(330 300) scale(0.9)"><path d="M-60 0 C-70 -50 -30 -90 0 -96 C40 -90 70 -50 60 0 Z" fill="#8C93A8" stroke="#2A2F45" stroke-width="6"/><path d="M-30 -70 C-10 -84 20 -84 34 -64" stroke="#C2C8DA" stroke-width="10" fill="none" stroke-linecap="round"/></g><g transform="translate(1600 330) scale(1.2)"><path d="M-60 0 C-70 -50 -30 -90 0 -96 C40 -90 70 -50 60 0 Z" fill="#8C93A8" stroke="#2A2F45" stroke-width="6"/><path d="M-30 -70 C-10 -84 20 -84 34 -64" stroke="#C2C8DA" stroke-width="10" fill="none" stroke-linecap="round"/></g><g transform="translate(1780 420) scale(1.5)"><path d="M-60 0 C-70 -50 -30 -90 0 -96 C40 -90 70 -50 60 0 Z" fill="#8C93A8" stroke="#2A2F45" stroke-width="6"/><path d="M-30 -70 C-10 -84 20 -84 34 -64" stroke="#C2C8DA" stroke-width="10" fill="none" stroke-linecap="round"/></g><g transform="translate(90 600) scale(1.6)"><path d="M-60 0 C-70 -50 -30 -90 0 -96 C40 -90 70 -50 60 0 Z" fill="#8C93A8" stroke="#2A2F45" stroke-width="6"/><path d="M-30 -70 C-10 -84 20 -84 34 -64" stroke="#C2C8DA" stroke-width="10" fill="none" stroke-linecap="round"/></g><g transform="translate(1850 700) scale(1.4)"><path d="M-60 0 C-70 -50 -30 -90 0 -96 C40 -90 70 -50 60 0 Z" fill="#8C93A8" stroke="#2A2F45" stroke-width="6"/><path d="M-30 -70 C-10 -84 20 -84 34 -64" stroke="#C2C8DA" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+      <g transform="translate(250 300) scale(1.0)"><rect x="-10" y="-30" width="20" height="40" fill="#7A5236" stroke="#2A2F45" stroke-width="5"/><path d="M0 -190 L70 -30 H-70 Z" fill="#3F8F5A" stroke="#1F3A30" stroke-width="6" stroke-linejoin="round"/><path d="M0 -190 L30 -110 L-10 -100 Z" fill="#6CC27C"/></g><g transform="translate(440 250) scale(0.8)"><rect x="-10" y="-30" width="20" height="40" fill="#7A5236" stroke="#2A2F45" stroke-width="5"/><path d="M0 -190 L70 -30 H-70 Z" fill="#3F8F5A" stroke="#1F3A30" stroke-width="6" stroke-linejoin="round"/><path d="M0 -190 L30 -110 L-10 -100 Z" fill="#6CC27C"/></g><g transform="translate(1480 260) scale(0.9)"><rect x="-10" y="-30" width="20" height="40" fill="#7A5236" stroke="#2A2F45" stroke-width="5"/><path d="M0 -190 L70 -30 H-70 Z" fill="#3F8F5A" stroke="#1F3A30" stroke-width="6" stroke-linejoin="round"/><path d="M0 -190 L30 -110 L-10 -100 Z" fill="#6CC27C"/></g><g transform="translate(1690 300) scale(1.1)"><rect x="-10" y="-30" width="20" height="40" fill="#7A5236" stroke="#2A2F45" stroke-width="5"/><path d="M0 -190 L70 -30 H-70 Z" fill="#3F8F5A" stroke="#1F3A30" stroke-width="6" stroke-linejoin="round"/><path d="M0 -190 L30 -110 L-10 -100 Z" fill="#6CC27C"/></g><g transform="translate(60 420) scale(1.2)"><rect x="-10" y="-30" width="20" height="40" fill="#7A5236" stroke="#2A2F45" stroke-width="5"/><path d="M0 -190 L70 -30 H-70 Z" fill="#3F8F5A" stroke="#1F3A30" stroke-width="6" stroke-linejoin="round"/><path d="M0 -190 L30 -110 L-10 -100 Z" fill="#6CC27C"/></g>
+      <g transform="translate(1240 470)"><path d="M0 -150 L30 -40 L0 0 L-30 -40 Z" fill="#9CF4FF" stroke="#1F3A55" stroke-width="6" stroke-linejoin="round"/><ellipse cx="0" cy="4" rx="40" ry="12" fill="#000" opacity=".2"/></g>
+      <!-- telegraph under the Sentinel, target ring under the slime -->
+      <ellipse cx="1280" cy="700" rx="190" ry="100" fill="#D69A52" fill-opacity=".18" stroke="#D69A52" stroke-width="6"/>
+      <ellipse cx="760" cy="560" rx="62" ry="30" fill="none" stroke="#fff" stroke-width="5"/>
+      <!-- units -->
+      <g transform="translate(960 720)"><ellipse rx="34" ry="12" fill="#000" opacity=".25"/><path d="M-26 0 C-30 -60 -20 -100 0 -104 C20 -100 30 -60 26 0 Z" fill="#E4503E" stroke="#151A2E" stroke-width="6"/><circle cy="-120" r="24" fill="#FFE1C8" stroke="#151A2E" stroke-width="6"/><path d="M-26 -126 C-20 -156 20 -156 26 -126 Z" fill="#B8323A" stroke="#151A2E" stroke-width="6"/></g>
+      <g transform="translate(760 560)"><ellipse rx="44" ry="14" fill="#000" opacity=".25"/><path d="M-42 0 C-46 -40 -20 -64 0 -64 C20 -64 46 -40 42 0 Z" fill="#FF8A3A" stroke="#151A2E" stroke-width="6"/><circle cx="-12" cy="-30" r="6" fill="#151A2E"/><circle cx="12" cy="-30" r="6" fill="#151A2E"/></g><g transform="translate(640 640)"><ellipse rx="44" ry="14" fill="#000" opacity=".25"/><path d="M-42 0 C-46 -40 -20 -64 0 -64 C20 -64 46 -40 42 0 Z" fill="#FF8A3A" stroke="#151A2E" stroke-width="6"/><circle cx="-12" cy="-30" r="6" fill="#151A2E"/><circle cx="12" cy="-30" r="6" fill="#151A2E"/></g><g transform="translate(1110 470)"><ellipse rx="44" ry="14" fill="#000" opacity=".25"/><path d="M-42 0 C-46 -40 -20 -64 0 -64 C20 -64 46 -40 42 0 Z" fill="#5AB2FF" stroke="#151A2E" stroke-width="6"/><circle cx="-12" cy="-30" r="6" fill="#151A2E"/><circle cx="12" cy="-30" r="6" fill="#151A2E"/></g>
+      <g transform="translate(1280 700)"><ellipse rx="70" ry="20" fill="#000" opacity=".25"/><path d="M-62 0 L-54 -110 L0 -136 L54 -110 L62 0 Z" fill="#B58A5A" stroke="#151A2E" stroke-width="7" stroke-linejoin="round"/><rect x="-26" y="-96" width="52" height="16" rx="6" fill="#151A2E"/></g>
+    </svg>
+  <!-- enemy markers (screen space, over each enemy's head) -->
+  <div class="marker" style="left:760px;top:486px"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="#151A2E" stroke-width="15" opacity=".8"/><circle cx="48" cy="48" r="36" fill="#151A2E" opacity=".9"/><path d="M48 6 A42 42 0 1 1 8.1 61.0" fill="none" stroke="#FF7A2E" stroke-width="9" stroke-linecap="round"/><g transform="translate(16 16)" style="color:#FF7A2E"><g fill="#FF7A2E"><path d="M32 4 L39 12 L39 40 L48 40 L48 46 L36 46 L36 54 L41 60 L23 60 L28 54 L28 46 L16 46 L16 40 L25 40 L25 12 Z" fill="#FF7A2E" stroke="#151A2E" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></g></g></svg><div class="iname">Lunge</div>
+      <div class="mrow"><svg width="24" height="24" viewBox="0 0 40 40" style=""><path d="M20 3 C26 14 32 20 32 27 A12 12 0 0 1 8 27 C8 20 14 14 20 3 Z" fill="#3AA8FF" stroke="#151A2E" stroke-width="3" stroke-linejoin="round"/><path d="M14 27 A6 6 0 0 0 19 33" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="mbar"><div style="width:60%"></div></div></div>
+  <div class="marker" style="left:640px;top:566px">
+      <div class="mrow"></div>
+      <div class="mbar"><div style="width:100%"></div></div></div>
+  <div class="marker" style="left:1110px;top:396px"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="#151A2E" stroke-width="15" opacity=".8"/><circle cx="48" cy="48" r="36" fill="#151A2E" opacity=".9"/><path d="M48 6 A42 42 0 0 1 82.0 72.7" fill="none" stroke="#3AA8FF" stroke-width="9" stroke-linecap="round"/><g transform="translate(16 16)" style="color:#3AA8FF"><g fill="#3AA8FF"><path d="M34.50 32.00 L34.71 32.46 L34.83 32.99 L34.85 33.57 L34.74 34.17 L34.51 34.79 L34.14 35.38 L33.65 35.92 L33.03 36.38 L32.30 36.74 L31.48 36.97 L30.59 37.06 L29.66 36.98 L28.72 36.72 L27.80 36.29 L26.94 35.67 L26.18 34.89 L25.54 33.95 L25.06 32.88 L24.76 31.70 L24.66 30.44 L24.79 29.15 L25.16 27.86 L25.75 26.61 L26.58 25.45 L27.62 24.42 L28.86 23.56 L30.27 22.91 L31.80 22.50 L33.42 22.35 L35.09 22.49 L36.75 22.92 L38.35 23.64 L39.84 24.64 L41.16 25.91 L42.28 27.42 L43.14 29.14 L43.71 31.02 L43.96 33.00 L43.87 35.05 L43.42 37.08 L42.62 39.06 L41.48 40.90 L40.01 42.55 L38.25 43.96 L36.25 45.08 L34.05 45.85 L31.70 46.25 L29.28 46.24 L26.86 45.82 L24.50 44.99 L22.28 43.75 L20.27 42.13 L18.53 40.16 L17.12 37.89 L16.11 35.38 L15.51 32.69 L15.38 29.90 L15.73 27.09 L16.55 24.33 L17.84 21.71 L19.58 19.32 L21.73 17.22 L24.23 15.49 L27.02 14.18 L30.04 13.35 L33.19 13.04 L36.40 13.26 L39.56 14.02 L42.58 15.32 L45.38 17.14 L47.87 19.42 L49.96 22.12 L51.60 25.18 L52.71 28.50 L53.25 32.00 L53.20 35.59 L52.54 39.15 L51.28 42.60 L49.44 45.82 L47.06 48.72 L44.19 51.21 L40.91 53.20 L37.31 54.64 L33.48 55.45 L29.52 55.62 L25.55 55.12 L21.67 53.94 L18.02 52.12 L14.68 49.68 L11.77 46.69" fill="none" stroke="#151A2E" stroke-width="12" stroke-linecap="round"/><path d="M34.50 32.00 L34.71 32.46 L34.83 32.99 L34.85 33.57 L34.74 34.17 L34.51 34.79 L34.14 35.38 L33.65 35.92 L33.03 36.38 L32.30 36.74 L31.48 36.97 L30.59 37.06 L29.66 36.98 L28.72 36.72 L27.80 36.29 L26.94 35.67 L26.18 34.89 L25.54 33.95 L25.06 32.88 L24.76 31.70 L24.66 30.44 L24.79 29.15 L25.16 27.86 L25.75 26.61 L26.58 25.45 L27.62 24.42 L28.86 23.56 L30.27 22.91 L31.80 22.50 L33.42 22.35 L35.09 22.49 L36.75 22.92 L38.35 23.64 L39.84 24.64 L41.16 25.91 L42.28 27.42 L43.14 29.14 L43.71 31.02 L43.96 33.00 L43.87 35.05 L43.42 37.08 L42.62 39.06 L41.48 40.90 L40.01 42.55 L38.25 43.96 L36.25 45.08 L34.05 45.85 L31.70 46.25 L29.28 46.24 L26.86 45.82 L24.50 44.99 L22.28 43.75 L20.27 42.13 L18.53 40.16 L17.12 37.89 L16.11 35.38 L15.51 32.69 L15.38 29.90 L15.73 27.09 L16.55 24.33 L17.84 21.71 L19.58 19.32 L21.73 17.22 L24.23 15.49 L27.02 14.18 L30.04 13.35 L33.19 13.04 L36.40 13.26 L39.56 14.02 L42.58 15.32 L45.38 17.14 L47.87 19.42 L49.96 22.12 L51.60 25.18 L52.71 28.50 L53.25 32.00 L53.20 35.59 L52.54 39.15 L51.28 42.60 L49.44 45.82 L47.06 48.72 L44.19 51.21 L40.91 53.20 L37.31 54.64 L33.48 55.45 L29.52 55.62 L25.55 55.12 L21.67 53.94 L18.02 52.12 L14.68 49.68 L11.77 46.69" fill="none" stroke="#3AA8FF" stroke-width="6" stroke-linecap="round"/></g></g></svg><div class="iname">Mend</div>
+      <div class="mrow"><svg width="24" height="24" viewBox="0 0 40 40" style=""><path d="M20 4 C24 12 32 16 32 26 C32 34 26 38 20 38 C14 38 8 34 8 26 C8 20 12 16 14 12 C16 18 18 18 20 16 C20 12 18 8 20 4 Z" fill="#FF7A2E" stroke="#151A2E" stroke-width="3" stroke-linejoin="round"/><path d="M20 22 C24 26 25 30 22 34 C18 35 15 32 17 28 Z" fill="#FFE27A"/></svg></div>
+      <div class="mbar"><div style="width:80%"></div></div></div>
+  <div class="marker" style="left:1280px;top:552px"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="#151A2E" stroke-width="15" opacity=".8"/><circle cx="48" cy="48" r="36" fill="#151A2E" opacity=".9"/><path d="M48 6 A42 42 0 0 1 48.0 90.0" fill="none" stroke="#D69A52" stroke-width="9" stroke-linecap="round"/><g transform="translate(16 16)" style="color:#D69A52"><g fill="#D69A52"><path d="M32 4 L39 12 L39 40 L48 40 L48 46 L36 46 L36 54 L41 60 L23 60 L28 54 L28 46 L16 46 L16 40 L25 40 L25 12 Z" fill="#D69A52" stroke="#151A2E" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></g></g></svg><div class="iname">Slam</div>
+      <div class="mrow"><svg width="14" height="14" viewBox="0 0 16 16" style="filter:drop-shadow(0 0 0 #FFC94A)"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="#fff" stroke="#151A2E" stroke-width="2"/></svg><svg width="14" height="14" viewBox="0 0 16 16" style="filter:drop-shadow(0 0 0 #FFC94A)"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="#fff" stroke="#151A2E" stroke-width="2"/></svg></div>
+      <div class="mbar"><div style="width:72%"></div></div></div>
+  <!-- words -->
+  <div class="d out" style="position:absolute;left:1110px;top:300px;transform:translate(-50%,0) rotate(-4deg);font-size:52px;color:#FFC94A">PERFECT</div>
+
+  <!-- top left: room -->
+  <div class="panel" style="left:32px;top:28px;width:260px;height:84px">
+    <div class="d out2" style="position:absolute;left:20px;top:10px;font-size:28px">ROOM 3 / 7</div>
+    <div class="out2" style="position:absolute;left:21px;top:50px;font-size:18px;font-weight:bold;opacity:.85">Ashfen</div>
+  </div>
+  <!-- top right: Aether -->
+  <div class="panel" style="right:32px;top:28px;width:150px;height:60px">
+    <svg width="36" height="36" viewBox="0 0 40 40" style="position:absolute;left:16px;top:10px"><path d="M20 2 L33 14 L20 38 L7 14 Z" fill="#9CF4FF" stroke="#151A2E" stroke-width="3" stroke-linejoin="round"/><path d="M7 14 H33 M20 2 L16 14 L20 38 L24 14 Z" fill="none" stroke="#151A2E" stroke-width="2" opacity=".5"/></svg>
+    <div class="d out2" style="position:absolute;left:62px;top:12px;font-size:28px">142</div>
+  </div>
+  <!-- bottom left: HP -->
+  <div style="position:absolute;left:40px;bottom:44px;width:440px;height:62px">
+    <div class="d out2" style="position:absolute;left:2px;top:0;font-size:20px">HP</div>
+    <div style="position:absolute;left:0;top:28px;width:440px;height:34px;border-radius:10px;background:#151A2E;border:3px solid #FFF3DA;box-sizing:border-box;overflow:hidden">
+      <div style="position:absolute;left:3px;top:3px;bottom:3px;width:76%;border-radius:7px;background:#F0485E"></div>
+      <div style="position:absolute;left:6px;top:5px;height:6px;width:74%;border-radius:3px;background:#fff;opacity:.35"></div>
+    </div>
+    <div class="d out2" style="position:absolute;right:12px;top:31px;font-size:22px">76 / 100</div>
+  </div>
+  <!-- bottom center: Resonance, slots -->
+  <div style="position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center">
+    <div style="display:flex;gap:12px;margin-bottom:18px"><svg width="28" height="28" viewBox="0 0 28 28" style=""><path d="M14 2 L26 14 L14 26 L2 14 Z" fill="#FFC94A" stroke="#151A2E" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 6 L20 12 L14 12 Z" fill="#fff" opacity=".85"/></svg><svg width="28" height="28" viewBox="0 0 28 28" style=""><path d="M14 2 L26 14 L14 26 L2 14 Z" fill="#FFC94A" stroke="#151A2E" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 6 L20 12 L14 12 Z" fill="#fff" opacity=".85"/></svg><svg width="28" height="28" viewBox="0 0 28 28" style=""><path d="M14 2 L26 14 L14 26 L2 14 Z" fill="#262C48" stroke="#FFF3DA" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/></svg></div>
+    <div style="display:flex;gap:28px;align-items:flex-end">
+      <div style="margin-bottom:20px"><div class="slot" style="width:72px;height:72px">
+      <svg width="72" height="72" viewBox="0 0 112 112" style="position:absolute;left:0;top:0">
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="#262C48"/>
+        <g transform="translate(16 18)">
+        <polygon points="40.00,10.00 48.49,31.51 70.00,40.00 48.49,48.49 40.00,70.00 31.51,48.49 10.00,40.00 31.51,31.51" fill="#C9B8FF" stroke="#151A2E" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="40" cy="40" r="8" fill="#fff"/></g>
+        <clipPath id="c"><path d="M56 4 A52 52 0 1 1 55.99 4 Z"/></clipPath><path clip-path="url(#c)" d="M56 56 L56 -24 A80 80 0 0 1 103.0 120.7 Z" fill="#000" opacity=".62"/>
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="none" stroke="#151A2E" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="none" stroke="#C9B8FF" stroke-width="5" stroke-linejoin="round"/>
+      </svg><div class="cd" style="font-size:22px"></div>
+      
+      <div class="sname">Mote</div>
+    </div></div>
+      <div class="slot" style="width:112px;height:112px">
+      <svg width="112" height="112" viewBox="0 0 112 112" style="position:absolute;left:0;top:0">
+        <path d="M56 5 L107 38 L107 107 L5 107 L5 38 Z" fill="#262C48"/>
+        <g transform="translate(16 18)">
+        <defs><radialGradient id="fb" cx=".42" cy=".42" r=".6"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".45" stop-color="#FFB13B"/><stop offset="1" stop-color="#E8461E"/></radialGradient></defs>
+        <path d="M18 62 C6 46 14 26 30 20 C28 30 36 32 38 24 C44 12 58 8 70 6 C62 16 66 24 74 26 C70 34 74 44 70 54 C64 70 34 78 18 62 Z" fill="#E8461E" stroke="#151A2E" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="38" cy="50" r="20" fill="url(#fb)" stroke="#151A2E" stroke-width="4"/>
+        <circle cx="31" cy="43" r="6" fill="#FFFBE0" opacity=".9"/></g>
+        
+        <path d="M56 5 L107 38 L107 107 L5 107 L5 38 Z" fill="none" stroke="#151A2E" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M56 5 L107 38 L107 107 L5 107 L5 38 Z" fill="none" stroke="#FF7A2E" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <div class="key">Q</div>
+      <div class="sname">Fireball</div>
+    </div>
+      <div class="slot" style="width:112px;height:112px">
+      <svg width="112" height="112" viewBox="0 0 112 112" style="position:absolute;left:0;top:0">
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="#262C48"/>
+        <g transform="translate(16 18)">
+        <path d="M8 50 C24 30 44 26 72 22 L72 34 C50 36 34 42 20 60 Z" fill="#3AA8FF" stroke="#151A2E" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M8 66 C26 52 46 48 72 46 L72 56 C52 58 36 62 22 74 Z" fill="#7CC8FF" stroke="#151A2E" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="64" cy="14" r="5" fill="#BFE6FF" stroke="#151A2E" stroke-width="3"/>
+        <circle cx="74" cy="64" r="4" fill="#BFE6FF" stroke="#151A2E" stroke-width="3"/></g>
+        <clipPath id="cE"><path d="M56 4 A52 52 0 1 1 55.99 4 Z"/></clipPath><path clip-path="url(#cE)" d="M56 56 L56 -24 A80 80 0 1 1 31.3 132.1 Z" fill="#000" opacity=".62"/>
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="none" stroke="#151A2E" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="none" stroke="#3AA8FF" stroke-width="5" stroke-linejoin="round"/>
+      </svg><div class="cd" style="font-size:34px">1.6</div>
+      <div class="key">E</div>
+      <div class="sname">Water Jet</div>
+    </div>
+      <div class="slot" style="width:112px;height:112px">
+      <svg width="112" height="112" viewBox="0 0 112 112" style="position:absolute;left:0;top:0">
+        <path d="M6 7 H106 V54 C106 82 84 99 56 108 C28 99 6 82 6 54 Z" fill="#262C48"/>
+        <g transform="translate(16 18)">
+        <defs><radialGradient id="bb" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#E6F6FF"/><stop offset=".55" stop-color="#6CC2FF"/><stop offset="1" stop-color="#2E7FD6"/></radialGradient></defs>
+        <circle cx="40" cy="42" r="30" fill="url(#bb)" stroke="#151A2E" stroke-width="4"/>
+        <path d="M22 34 A20 20 0 0 1 36 20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="56" cy="58" r="4" fill="#fff" opacity=".8"/></g>
+        
+        <path d="M6 7 H106 V54 C106 82 84 99 56 108 C28 99 6 82 6 54 Z" fill="none" stroke="#151A2E" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M6 7 H106 V54 C106 82 84 99 56 108 C28 99 6 82 6 54 Z" fill="none" stroke="#3AA8FF" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <div class="key">R</div>
+      <div class="sname">Bubble</div>
+    </div>
+      <div style="margin-bottom:20px;position:relative"><div class="slot" style="width:72px;height:72px">
+      <svg width="72" height="72" viewBox="0 0 112 112" style="position:absolute;left:0;top:0">
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="#262C48"/>
+        <g transform="translate(16 18)">
+        <path d="M10 56 C22 56 30 44 40 32 C48 22 58 16 72 16" fill="none" stroke="#151A2E" stroke-width="12" stroke-linecap="round"/>
+        <path d="M10 56 C22 56 30 44 40 32 C48 22 58 16 72 16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <path d="M6 40 H24 M10 70 H30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M62 6 L76 16 L62 28" fill="none" stroke="#151A2E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M62 6 L76 16 L62 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+        
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="none" stroke="#151A2E" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M56 4 A52 52 0 1 1 55.99 4 Z" fill="none" stroke="#C9B8FF" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      
+      <div class="sname">Dodge</div>
+    </div>
+        <div class="key" style="position:absolute;left:-14px;top:-10px;width:auto;padding:0 8px;height:30px;border-radius:8px;background:#FFF3DA;border:3px solid #151A2E;color:#151A2E;font:15px Komika;display:flex;align-items:center">SPACE</div></div>
+    </div>
+  </div>
+  <!-- bottom right: hints -->
+  <div class="out2" style="position:absolute;right:36px;bottom:40px;font-size:16px;font-weight:bold;text-align:right;line-height:1.6;opacity:.9">
+    Tab &nbsp;switch target<br>F &nbsp;interact</div>
+</div>
+<div class="notes">
+<h2>Combat HUD — notes</h2>
+<p>Laid out at the 1920×1080 reference; the Unity canvas scales with the screen (match 0.5), so these pixel sizes are canvas units. Built by <code>Magus &gt; UI &gt; Build Combat HUD</code>; sprites by <code>tools/art/hud_art.py</code>.</p>
+<table>
+<tr><th>Role</th><th>Font</th><th>Size</th><th>Used for</th></tr>
+<tr><td>Word</td><td>Komika Axis, ink outline</td><td>48–56</td><td>COUNTER, PERFECT, STEAM over enemies</td></tr>
+<tr><td>Heading</td><td>Komika Axis</td><td>28</td><td>Room 3 / 7, Aether, cooldown numbers (34 in a big slot)</td></tr>
+<tr><td>Value</td><td>Komika Axis</td><td>20–22</td><td>HP number, key caps</td></tr>
+<tr><td>Label</td><td>Liberation Sans Bold, ink outline</td><td>16–18</td><td>Spell names, intent names, Fragment name, hints</td></tr>
+<tr><td>Smallest</td><td>Liberation Sans Bold</td><td>14</td><td>Nothing smaller anywhere on the HUD</td></tr>
+</table>
+<p><b>Kinds are shapes, elements are colors.</b> A slot's frame shape is its kind (pointed badge Offense, shield Defense, round seal Support); its outline color is its element. The intent icon over an enemy is the same shape language (sword, shield, spiral) in the enemy's element, inside a ring that fills through the windup. Area attacks also paint a telegraph on the ground. The current target has a white ring on the ground.</p>
+<p><b>Resonance</b>: three gold gems above the slots; at three, the prepared slots get a gold glow until the Empowered cast. <b>Cooldown</b>: a dark sweep with the seconds left. The Mote and Dodge are the smaller round slots either side.</p>
+<p>Over each enemy, from the top: intent ring and icon (only while it has an intent), intent name, statuses and Poise pips, HP bar. Markers are screen-space, so they keep their size at any distance (readable at 20 m).</p>
+</div>
+<script>
+  // Fit the 1920x1080 frame to the window for viewing; the notes scroll below it.
+  function fit() { const s = Math.min(1, document.documentElement.clientWidth / 1920); for (const id of ["hud"]) document.getElementById(id).style.transform = `scale(${s})`;
+    document.getElementById("hud").style.marginBottom = (1080 * s - 1080) + "px"; }
+  addEventListener("resize", fit); fit();
+</script>
+</body></html>

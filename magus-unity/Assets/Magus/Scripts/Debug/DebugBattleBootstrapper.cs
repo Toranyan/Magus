@@ -7,57 +7,73 @@ using Cysharp.Threading.Tasks;
 
 namespace magus.debug
 {
+    /// <summary>
+    /// Starts a battle scene without the title flow, with M1's loadout (SPEC.md, Spells): the
+    /// Mote, then Fireball (Q), Water Jet (E) and Bubble (R). Opens the combat HUD (falling back to
+    /// the old battle view if it hasn't been built), and adds combat feedback and the sandbox spawn
+    /// keys if the scene has none.
+    /// </summary>
     public class DebugBattleBootstrapper : MonoBehaviour
     {
+		private static readonly string[] Loadout =
+		{
+			"spell_mote",
+			"spell_fireball_01",
+			"spell_waterjet_01",
+			"spell_bubble",
+		};
+
+		[SerializeField] private bool _addSandboxTools = true;
 
 		private void Start()
 		{
-			Init().Forget();	
+			Init().Forget();
 		}
 
 		private async UniTask Init()
 		{
 			await MasterData.LoadDataAsync();
 
-			var spellMaster0 = MasterData.GetMasterData<SpellMasterData>("spell_fireball_01");
-			var spellMaster1 = MasterData.GetMasterData<SpellMasterData>("spell_meteor_01");
-			var spellMaster2 = MasterData.GetMasterData<SpellMasterData>("spell_blackhole_01");
-
 			var playerController = BattleController.Instance.PlayerController;
 
-			var hasteData = MasterData.GetMasterData<StatusEffectMasterData>("status_haste");
-			var statusEffectController = playerController.Unit.GetComponent<StatusEffectController>();
-			statusEffectController.Apply(hasteData);
-
-			var unitSpell0 = new UnitSpellInstance(new SpellInfo(spellMaster0), playerController.Unit);
-			var unitSpell1 = new UnitSpellInstance(new SpellInfo(spellMaster1), playerController.Unit);
-			var unitSpell2 = new UnitSpellInstance(new SpellInfo(spellMaster2), playerController.Unit);
-			unitSpell0.Autocast = true;
-			playerController.SetSpell(0, unitSpell0);
-			playerController.SetSpell(1, unitSpell1);
-			playerController.SetSpell(2, unitSpell2);
-
-			var battleUIView = UIManager.Instance.GetView<UIBattleView>();
-			if (battleUIView != null)
+			for (int i = 0; i < Loadout.Length; i++)
 			{
-				for (int i = 0; i < 5; i++)
-					battleUIView.SetSpell(i, playerController.GetSpell(i));
+				var data = MasterData.GetMasterData<SpellMasterData>(Loadout[i]);
+				if (data == null)
+				{
+					Debug.LogError($"[DebugBattleBootstrapper] No spell '{Loadout[i]}'. Run Magus > Addressables > Apply Auto Addressing.");
+					continue;
+				}
+				playerController.SetSpell(i, new UnitSpellInstance(new SpellInfo(data), playerController.Unit));
+			}
 
-				battleUIView.SpellCastRequested += slot => playerController.CastSpellSlot(slot);
-				battleUIView.Open();
+			await OpenHud(playerController);
+
+			if (_addSandboxTools)
+			{
+				if (FindAnyObjectByType<CombatFeedback>() == null)
+					gameObject.AddComponent<CombatFeedback>();
+				if (FindAnyObjectByType<SandboxSpawner>() == null)
+					gameObject.AddComponent<SandboxSpawner>();
 			}
 
 			BattleController.Instance.InitRequired();
+		}
 
-			//BattleController.Instance.ProjectileManager.Preload(new[] {
-			//	"Prefabs/Projectiles/BlackHole",
-			//	"Prefabs/Projectiles/Fireball",
-			//}).Forget();
-			//BattleController.Instance.EffectManager.Preload(new[] {
-			//	"Prefabs/Effects/BallExplosion",
-			//	"Prefabs/Effects/Explosion_01",
-			//}).Forget();
-
+		private static async UniTask OpenHud(magus.chara.PlayerController playerController)
+		{
+			// The old battle view, if the scene has one, stays closed: the combat HUD replaces it.
+			UIManager.Instance.GetView<UIBattleView>()?.Close();
+			try
+			{
+				var hud = await UIManager.Instance.GetOrLoadViewAsync<UICombatHudView>();
+				hud.Bind(playerController);
+				hud.Open();
+			}
+			catch (System.Exception e)
+			{
+				Debug.LogError($"[DebugBattleBootstrapper] No combat HUD: run Magus > UI > Build Combat HUD. ({e.Message})");
+			}
 		}
 	}
 }

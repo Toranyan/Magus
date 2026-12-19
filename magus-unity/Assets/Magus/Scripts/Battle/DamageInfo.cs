@@ -23,5 +23,10 @@ namespace magus.battle
         public Vector3 KnockbackDirection;
         public float KnockbackForce;
         public bool IsCritical;
+
+        /// <summary>Set when a player's spell (or the Mote) dealt this hit; null otherwise.</summary>
+        public SpellHitPayload Spell;
+        /// <summary>Set when an enemy's intent dealt this hit; null otherwise.</summary>
+        public IntentHitPayload Intent;
     }
 }

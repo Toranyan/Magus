@@ -30,6 +30,7 @@ namespace magus.chara
 
         public Unit Unit => _unit;
         public IUnitAttack Attack => _attack;
+        public ModelController Model => _modelController;
 
         public event Action Killed;
         public event Action DeathAnimationFinished;
@@ -37,7 +38,8 @@ namespace magus.chara
         private void Awake()
         {
             _attack = _attackBehaviour as IUnitAttack;
-            if (_attack == null)
+            // Optional: enemies with an IntentRunner don't use one.
+            if (_attackBehaviour != null && _attack == null)
                 Debug.LogError($"[GameCharaController] {name}: _attackBehaviour does not implement IUnitAttack.");
 
             _unit.Killed += HandleUnitKilled;

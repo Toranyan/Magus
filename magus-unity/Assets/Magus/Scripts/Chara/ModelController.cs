@@ -46,6 +46,9 @@ namespace magus.chara
 		private static readonly int DeathStateHash = Animator.StringToHash("Death");
 
 		private Vector3 _moveVector;
+		// A forced move (dodge, lunge, knockback): added on top of normal movement for its duration.
+		private Vector3 _displacementVelocity;
+		private float _displacementRemaining;
 		private Unit _unit;
 
 		public event Action DeathAnimationFinished;
@@ -89,15 +92,22 @@ namespace magus.chara
 		public void Init()
 		{
 			_moveVector = Vector3.zero;
-			_animator.SetFloat("Speed", 2);
-			_animator.SetBool("Alive", true);
+			if (_animator != null && _animator.runtimeAnimatorController != null)
+			{
+				_animator.SetFloat("Speed", 2);
+				_animator.SetBool("Alive", true);
+			}
 		}
 
 		public void Setup()
 		{
-			_animator.gameObject.SetActive(true);
-			_animator.enabled = true;
+			if (_animator != null)
+			{
+				_animator.gameObject.SetActive(true);
+				_animator.enabled = true;
+			}
 			_characterController.enabled = true;
+			_displacementRemaining = 0f;
 		}
 
 		public void Update()
@@ -115,13 +125,34 @@ namespace magus.chara
 			_moveVector.y = 0;
 
 			var speed = vector.magnitude;
-			_animator.SetFloat("Speed", speed);
+			if (_animator != null && _animator.runtimeAnimatorController != null)
+			{
+				_animator.SetFloat("Speed", speed);
+			}
 		}
+
+		/// <summary>Moves the character by displacement over seconds, on top of its own
+		/// movement: a dodge, a lunge, a knockback. A new one replaces one in progress.</summary>
+		public void AddDisplacement(Vector3 displacement, float seconds)
+		{
+			displacement.y = 0f;
+			seconds = Mathf.Max(0.01f, seconds);
+			_displacementVelocity = displacement / seconds;
+			_displacementRemaining = seconds;
+		}
+
+		public bool IsDisplaced => _displacementRemaining > 0f;
 
 		public void UpdatePosition(float deltaTime)
 		{
 			//scale with movespeed
 			var realMoveVec = ((MoveSpeed * _moveVector) + new Vector3(0, _verticalVelocity, 0)) * deltaTime;
+			if (_displacementRemaining > 0f)
+			{
+				float step = Mathf.Min(deltaTime, _displacementRemaining);
+				realMoveVec += _displacementVelocity * step;
+				_displacementRemaining -= step;
+			}
 
 			//apply effects
 			if (_characterController.enabled)
@@ -174,7 +205,12 @@ namespace magus.chara
 		{
 			_characterController.enabled = false;
 
-			if (_ragdollOnDeath)
+			if (_animator == null)
+			{
+				// A greybox capsule: nothing to animate.
+				OnDeathAnimationFinished();
+			}
+			else if (_ragdollOnDeath)
 			{
 				Ragdoll().Forget();
 			}

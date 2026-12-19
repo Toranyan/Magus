@@ -30,6 +30,12 @@ namespace magus.battle
             Owner = owner;
         }
 
+        /// <summary>A counter gives the spell back at once (SPEC.md, Counter).</summary>
+        public void RefundCooldown()
+        {
+            CooldownRemaining = 0f;
+        }
+
         public void Tick(float deltaTime)
         {
             if (CooldownRemaining > 0f)
@@ -50,6 +56,9 @@ namespace magus.battle
             var executor = SpellExecutorFactory.Create(Info);
             if (executor == null)
                 return false;
+
+            context.Instance = this;
+            context.Cast ??= new magus.combat.CastRecord();
 
             // Resolved once here, at the point the caster commits to this cast —
             // same snapshot-at-commit approach as DamageDealer.BeginAttack.

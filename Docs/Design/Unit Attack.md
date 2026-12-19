@@ -2,6 +2,8 @@
 
 ## Purpose
 
+**Dec 19, 2026:** in the slice, enemies act through **intents** (Attack, Guard, Channel, each with windup, active and recovery; `SPEC.md`, Spell kinds and enemy intents) run from a data pattern, not through one `IUnitAttack` picked by distance. `ProjectileAttackComponent` and `MeleeAttackComponent` become the active phase of an Attack intent. This doc describes the current build until M1 replaces it.
+
 Defines how any Unit executes an attack — melee, projectile, AOE, or otherwise — through a shared interface. The controller (enemy AI, player input) decides when to attack. The attack component decides how.
 
 ---

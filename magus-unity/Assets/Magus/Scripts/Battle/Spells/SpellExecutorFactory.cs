@@ -13,6 +13,7 @@ namespace magus.battle
             { SpellExecutorType.Buff, () => new StatusEffectSpellExecutor() },
             { SpellExecutorType.Debuff, () => new StatusEffectSpellExecutor() },
             { SpellExecutorType.AoE, () => new AOESpellExecutor() },
+            { SpellExecutorType.Ward, () => new WardSpellExecutor() },
             // TODO: register additional executor types as they are implemented
         };
 

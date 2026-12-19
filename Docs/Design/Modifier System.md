@@ -73,6 +73,7 @@ The stat or value being altered. Mirrors the `Base*` fields already on `SpellMas
 * ProjectileCount
 * Damage
 * MoveSpeed
+* Duration *(planned, M2: Defense spell windows, statuses, Empowered)*
 * Stunned, Silenced, Rooted, Disarmed, Invulnerable *(Flag-only types — see below)*
 * *(extend as new alterable stats are identified)*
 
@@ -91,6 +92,7 @@ How the Modifier's `Value` combines with the base value. See [Resolution Formula
 Used for Tagged (filtered) application. Work in progress — extend as needed. Currently:
 
 * Fire, Water, Wind, Earth, Light, Dark *(element tags)*
+* Offense, Defense, Support *(spell kind tags, planned for runes; `SPEC.md`, Runes)*
 * Projectile
 * AoE
 * Melee

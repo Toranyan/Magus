@@ -21,6 +21,7 @@ namespace magus.master
 			[typeof(UnitMasterData)] = new(),
 			[typeof(LevelProgressionMasterData)] = new(),
 			[typeof(CharacterMasterData)] = new(),
+			[typeof(EnemyMasterData)] = new(),
 		};
 
 		public static async UniTask InitializeAsync()
@@ -43,7 +44,8 @@ namespace magus.master
 				LoadMasterDataAsync<StatusEffectMasterDataUnity, StatusEffectMasterData>("MasterData/StatusEffect", _masterDataDict[typeof(StatusEffectMasterData)]),
 				LoadMasterDataAsync<UnitMasterDataUnity, UnitMasterData>("MasterData/Unit", _masterDataDict[typeof(UnitMasterData)]),
 				LoadMasterDataAsync<LevelProgressionMasterDataUnity, LevelProgressionMasterData>("MasterData/LevelProgression", _masterDataDict[typeof(LevelProgressionMasterData)]),
-				LoadMasterDataAsync<CharacterMasterDataUnity, CharacterMasterData>("MasterData/Character", _masterDataDict[typeof(CharacterMasterData)])
+				LoadMasterDataAsync<CharacterMasterDataUnity, CharacterMasterData>("MasterData/Character", _masterDataDict[typeof(CharacterMasterData)]),
+				LoadMasterDataAsync<EnemyMasterDataUnity, EnemyMasterData>("MasterData/Enemy", _masterDataDict[typeof(EnemyMasterData)])
 			);
         }
 

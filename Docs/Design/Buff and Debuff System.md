@@ -6,7 +6,7 @@ A Buff or Debuff (collectively, a **Status Effect**) is the player-facing gamepl
 
 Passive Skills and equipped Items are covered by this same doc — they follow the identical ownership contract (register Modifiers on acquire, deregister on removal) even though they are usually permanent rather than timed and may not always need full status-effect presentation.
 
-This doc implements the "Status Effects" line item in [SystemsChecklist.md](SystemsChecklist.md). The elemental conditions listed there (Burning, Wet, Frozen, Charged, Corrupted, Revealed) are Status Effect definitions built on this system. How they interact with each other (e.g. Wet + Fire, Wet + Cold) is not yet decided and is intentionally left out of this doc.
+This doc is how the system is built; the design is in [`SPEC.md`](../SPEC.md). The slice's elemental statuses (Burning, Wet, Rooted, Swept; `SPEC.md`, Statuses) are Status Effect definitions built on this system, each with the Refresh stack rule. How they interact is decided there too (`SPEC.md`, Rupture): a prepared spell that hits a target carrying the opposing element's status consumes it in a burst. Rupture is judged by the combat rules core (`Scripts/Combat/Core/`), which then asks the target's `StatusEffectController` to remove the status; this system only needs a way to look up and remove an active status by id or element.
 
 ---
 
@@ -144,7 +144,7 @@ They do not need a `StatusEffectController` tick loop, only the acquire/remove r
 
 Potential future features include:
 
-* Elemental status interaction resolution (e.g. Wet + Fire, Wet + Cold) — not yet decided
+* ~~Elemental status interaction resolution~~ decided: Rupture (`SPEC.md`); lookup and removal by element is the one addition this system needs
 * Dispel/cleanse categories (which Debuffs a given Cleanse effect can strip)
 * Save/load persistence for long-duration effects
 * Networked replication

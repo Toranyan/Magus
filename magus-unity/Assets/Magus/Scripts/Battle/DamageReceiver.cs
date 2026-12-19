@@ -25,6 +25,13 @@ namespace magus.battle
 
         public static event Action<DamageInfo> GlobalDamageReceived;
 
+        /// <summary>Reports damage applied without a receiver (Unit.ReceiveDirectDamage), so
+        /// damage numbers still show it.</summary>
+        public static void ReportGlobal(DamageInfo damageInfo)
+        {
+            GlobalDamageReceived?.Invoke(damageInfo);
+        }
+
         public void ClearEvents()
         {
             DamageReceived = null;
@@ -32,7 +39,12 @@ namespace magus.battle
 
         public void Damage(DamageInfo damageInfo)
         {
-            _unit?.ReceiveDamage(damageInfo);
+            // The unit may change the hit (a ward, a guard, a counter) or negate it; listeners
+            // (damage numbers) see what was actually applied.
+            if (_unit != null && !_unit.TryReceiveDamage(damageInfo, out damageInfo))
+            {
+                return;
+            }
             DamageReceived?.Invoke(damageInfo);
             GlobalDamageReceived?.Invoke(damageInfo);
         }

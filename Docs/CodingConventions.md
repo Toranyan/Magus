@@ -120,6 +120,15 @@ Lowercase `snake_case`, with type, then id or category, then a zero-padded varia
 - **Async** uses UniTask, not coroutines.
 - **Saving:** systems with persistent state implement `ISaveParticipant` and register with `SaveSystem`.
 
+## Rules Core and Tests
+
+Added Dec 19, 2026 with the slice's spec (`SPEC.md`, Architecture).
+
+- **Game rules that can be pure go in a core assembly with no engine references.** In Magus: `Scripts/Combat/Core/`, namespace `magus.combat`, asmdef `Magus.Combat.Core` with `noEngineReferences: true`. It holds who beats whom, Perfect counters, Ruptures, Resonance, Poise and the reward draw. MonoBehaviours call into it; it never calls out.
+- **Every rule in the core has an edit-mode test**, in `Scripts/Combat/Tests/` (asmdef `Magus.Combat.Tests`, Editor only, references NUnit and the core). The spec's tables map 1:1 to test cases.
+- **The core is C# 9** and uses only `System`, so it compiles and tests with `dotnet` outside Unity.
+- **Numbers live in master data,** passed into the core as plain values; the core holds no tunable constants of its own.
+
 ## Known Deviations in Magus
 
 These existed when the doc was written and should be fixed when the files are next touched, not copied:

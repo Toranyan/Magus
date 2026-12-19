@@ -21,7 +21,16 @@ namespace magus.battle
 
         private void Awake()
         {
-            _unit = GetComponent<Unit>();
+            EnsureUnit();
+        }
+
+        // A controller added at runtime (CombatUnit.Awake) may be used before its own Awake.
+        private void EnsureUnit()
+        {
+            if (_unit == null)
+            {
+                _unit = GetComponent<Unit>();
+            }
         }
 
         private void Update()
@@ -58,6 +67,7 @@ namespace magus.battle
                 }
             }
 
+            EnsureUnit();
             var instance = new StatusEffectInstance(data, _unit);
             instance.Apply(_unit.Modifiers);
             _active.Add(instance);
@@ -70,6 +80,15 @@ namespace magus.battle
             if (!_active.Remove(instance)) return;
             instance.Remove(_unit.Modifiers);
             Removed?.Invoke(instance);
+        }
+
+        /// <summary>Removes every active status (a unit returning from the pool).</summary>
+        public void Clear()
+        {
+            for (int i = _active.Count - 1; i >= 0; i--)
+            {
+                RemoveInstance(_active[i]);
+            }
         }
 
         public void RemoveAll(StatusEffectMasterData data)

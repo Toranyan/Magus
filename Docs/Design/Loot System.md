@@ -2,6 +2,8 @@
 
 ## Purpose
 
+**Dec 19, 2026:** the design has no XP. The XP Orb in the examples below becomes the **Aether** pickup, the run's currency (`SPEC.md`, Aether and the Shrine); the system itself is unchanged.
+
 The Loot System is responsible for determining which pickups are spawned when a world object is destroyed.
 
 The system is completely data-driven, allowing enemies, chests, breakable objects, bosses, and future content to share the same loot generation logic without requiring custom code.

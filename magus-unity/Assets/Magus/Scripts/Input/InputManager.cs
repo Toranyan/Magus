@@ -34,6 +34,9 @@ namespace magus.input
 			Interact,
 			Ability_01,
 			Ability_02,
+			Ability_03,
+			Dodge,
+			SwitchTarget,
 		}
 
 		public enum InputPhase
@@ -54,10 +57,10 @@ namespace magus.input
 		public void Init()
 		{
 			var actionMap = _actionAsset.FindActionMap(PLAYER_ACTION_MAP_NAME);
-			for (int i = 0; i < actionMap.actions.Count; i++)
+			// Every input type gets its callback lists, and is bound to the action of the same
+			// name: by name, not by position, so the asset's action order doesn't matter.
+			foreach (PlayerInputType inputType in Enum.GetValues(typeof(PlayerInputType)))
 			{
-				//listen to each action in action map
-				PlayerInputType inputType = (PlayerInputType)i;
 				InputCallbackDict[inputType] = new Dictionary<InputPhase, List<Action<InputAction.CallbackContext>>>();
 
 				//each input phase
@@ -83,7 +86,7 @@ namespace magus.input
 					OnInputTriggered(inputType, InputPhase.Cancelled, context);
 				};
 
-				Debug.Log($"Action callback added : {(PlayerInputType)i}");
+				Debug.Log($"Action callback added : {inputType}");
 
 				inputAction.Enable();
 			}

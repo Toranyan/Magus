@@ -2,6 +2,8 @@
 
 ## Purpose
 
+How it's built; the design is in [`SPEC.md`](../SPEC.md). **Dec 19, 2026:** the design has **no mana and no XP**; cooldowns are the only resource and Aether replaces XP (`SPEC.md`, Architecture). The mana and XP members below stay until `Unit.cs` is next touched, then go (`TODO.md`, Cleanup). `ReceiveDamage` gains one step: it asks the unit's active ward first, which may negate the hit and report a counter (`SPEC.md`, Counter).
+
 `Unit` is the root combat object. It is the authoritative source of identity, HP, and mana for any entity that participates in combat — players, enemies, and future summoned entities.
 
 All combat systems that need to know "who" something belongs to, or "how much life/mana it has", go through Unit.

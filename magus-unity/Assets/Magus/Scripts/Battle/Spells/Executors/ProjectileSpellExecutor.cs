@@ -37,12 +37,17 @@ namespace magus.battle.spells.executors
 
             // Setup() calls DamageDealer.BeginAttack(), which snapshots this Damage
             // value through the caster's Modifiers - must be set before Setup().
+            // The cast rides on every hit (counters, Ruptures, refunds). Pooled projectiles are
+            // shared with enemies, so both payloads are set every time.
             if (proj.DamageDealer != null)
+            {
                 proj.DamageDealer.Damage = context.Info.Damage;
+                proj.DamageDealer.Element = context.Info.Element;
+                proj.DamageDealer.SpellPayload = SpellHitPayload.From(context);
+                proj.DamageDealer.IntentPayload = null;
+            }
 
             proj.Setup(dir.normalized * context.Info.Speed);
-
-            // TODO: set elemental damage type on projectile (requires DamageType per element)
         }
     }
 }
